@@ -209,22 +209,22 @@
 
             <!-- Upper Body Container (Top + Optional Layer) -->
             <div id="upperZone" class="relative w-full h-[205px] sm:h-[225px] flex items-center justify-center z-20">
-              <button type="button" id="stageTopBtn" class="garment-btn garment-layer absolute flex flex-col items-center focus:outline-none group" title="Click to browse or swap Top">
+              <button type="button" id="stageTopBtn" class="garment-btn garment-layer absolute flex flex-col items-center focus:outline-none group" title="Click to inspect photo">
                 <img id="stageTopImg" alt="Selected Top" class="garment-img anim-top max-h-[190px] sm:max-h-[208px] w-auto object-contain pointer-events-none" />
-                <span id="stageTopBadge" class="opacity-0 group-hover:opacity-100 transition mt-1 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-semibold">Pick / Swap Top</span>
+                <span id="stageTopBadge" class="opacity-0 group-hover:opacity-100 transition mt-1 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-semibold">View Photo</span>
               </button>
 
-              <button type="button" id="stageLayerBtn" class="garment-btn garment-layer hidden absolute flex flex-col items-center focus:outline-none group" title="Click to browse Layers">
+              <button type="button" id="stageLayerBtn" class="garment-btn garment-layer hidden absolute flex flex-col items-center focus:outline-none group" title="Click to inspect photo">
                 <img id="stageLayerImg" alt="Selected Layer" class="garment-img anim-outer max-h-[198px] sm:max-h-[218px] w-auto object-contain pointer-events-none" />
-                <span class="opacity-0 group-hover:opacity-100 transition mt-1 px-2 py-0.5 rounded-full bg-blue-700/90 text-white text-[10px] font-semibold">Pick / Swap Layer</span>
+                <span class="opacity-0 group-hover:opacity-100 transition mt-1 px-2 py-0.5 rounded-full bg-blue-700/90 text-white text-[10px] font-semibold">View Photo</span>
               </button>
             </div>
 
             <!-- Lower Body Container (Bottom) -->
             <div id="lowerZone" class="relative w-full h-[175px] sm:h-[190px] -mt-2 flex items-center justify-center z-20">
-              <button type="button" id="stageBottomBtn" class="garment-btn garment-layer flex flex-col items-center focus:outline-none group" title="Click to browse or swap Bottom">
+              <button type="button" id="stageBottomBtn" class="garment-btn garment-layer flex flex-col items-center focus:outline-none group" title="Click to inspect photo">
                 <img id="stageBottomImg" alt="Selected Bottom" class="garment-img anim-bottom max-h-[170px] sm:max-h-[188px] w-auto object-contain pointer-events-none" />
-                <span id="stageBottomBadge" class="opacity-0 group-hover:opacity-100 transition -mt-1 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-semibold">Pick / Swap Bottom</span>
+                <span id="stageBottomBadge" class="opacity-0 group-hover:opacity-100 transition -mt-1 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-semibold">View Photo</span>
               </button>
             </div>
           </div>
@@ -307,6 +307,36 @@
 
   </main>
 
+  <!-- Garment Photo Lightbox Modal -->
+  <div id="garmentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modalItemName">
+    <div id="garmentModalCard" class="max-w-xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span id="modalItemId" class="inline-block px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold tracking-wider mr-1.5"></span>
+          <h2 id="modalItemName" class="inline text-sm sm:text-base font-bold text-slate-900 align-middle"></h2>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="modalBgToggle" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1" title="Toggle light or dark backdrop">
+            <i data-lucide="sun-moon" class="w-3.5 h-3.5"></i> <span id="modalBgLabel">Dark Studio</span>
+          </button>
+          <button type="button" id="modalCloseBtn" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition" aria-label="Close photo preview">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="modalPhotoStage" class="h-72 sm:h-80 bg-slate-100 flex items-center justify-center p-5 transition-colors">
+        <img id="modalItemImg" alt="" class="max-h-full max-w-full object-contain drop-shadow-xl" />
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
+        <div id="modalMeta" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+        <div id="modalDetails" class="text-xs text-slate-600 space-y-1"></div>
+        <div id="modalActions" class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
 
@@ -388,8 +418,33 @@
       return ["Button-Down", "Polo", "Camp/Bowling Shirt", "Dress Shirt", "Camp Shirt", "Flannel Shirt", "Overshirt"].includes(item.sub);
     }
 
+    function isShortSleeveTop(item) {
+      return ["Polo", "Camp Shirt", "Camp/Bowling Shirt", "Tank / Sleeveless"].includes(item.sub)
+        || item.name.includes("Short-Sleeve")
+        || /\bSS\b/.test(item.name);
+    }
+
+    function isLongSleeveCollared(item) {
+      return isCollaredTop(item) && !isShortSleeveTop(item);
+    }
+
     function isPulloverMidlayer(item) {
-      return ["Hoodie", "Crewneck Sweatshirt", "Sweatshirt"].includes(item.sub);
+      return ["Hoodie", "Zip Hoodie", "Crewneck Sweatshirt", "Sweatshirt"].includes(item.sub);
+    }
+
+    function isHoodieLayer(item) {
+      return item.sub.toLowerCase().includes("hoodie");
+    }
+
+    function isCleanSolidCrewneck(item) {
+      return ["Crewneck Sweatshirt", "Sweatshirt"].includes(item.sub)
+        && item.pattern === "Solid"
+        && item.loudness === "Minimal"
+        && item.formality >= 3;
+    }
+
+    function isOvershirtLayer(item) {
+      return item.sub === "Overshirt";
     }
 
     function isStructuredOuter(item) {
@@ -404,6 +459,15 @@
       return ["Wool Peacoat", "Sherpa Parka", "Hybrid Puffer Jacket", "Leather Moto Jacket", "Varsity Jacket", "Hooded Jacket"].includes(item.sub);
     }
 
+    function isFormalWorkLayer(item) {
+      return item.formality >= 3
+        && !isStreetwearOuter(item)
+        && !isHoodieLayer(item)
+        && item.sub !== "Windbreaker"
+        && item.loudness !== "Statement"
+        && (item.pattern === "Solid" || item.pattern === "Quilted" || item.sub === "Quarter-Zip Sweater");
+    }
+
     function isAthleticItem(item) {
       return ["Active Tee", "Active Long-Sleeve", "Windbreaker", "Athletic/Utility Shorts", "Track Pants", "Sweatpants", "Athletic Shorts", "Sweat Shorts"].includes(item.sub)
         || (item.sub === "Joggers" && item.formality <= 1)
@@ -411,8 +475,17 @@
         || item.id === "W034";
     }
 
-    function isBusyPattern(p) {
-      return ["Tie-Dye", "All-Over Print", "Colorblock", "Gingham", "Striped", "Plaid", "Camo"].includes(p);
+    function isActivePattern(item) {
+      return ["Tie-Dye", "All-Over Print", "Colorblock", "Gingham", "Striped", "Plaid", "Camo", "Ombre"].includes(item.pattern)
+        || (item.pattern === "Graphic/Logo" && item.loudness === "Statement");
+    }
+
+    function getLayerCandidates(top) {
+      const topId = top ? top.id : null;
+      return WARDROBE.filter(i =>
+        (i.slot === "Midlayer" || i.slot === "Outerwear" || i.layerRole === "Mid" || i.layerRole === "Outer") &&
+        i.id !== topId
+      );
     }
 
     function matchesOccasion(item, occ) {
@@ -436,10 +509,20 @@
       let paletteName = "Balanced Casual";
 
       // --- PILLAR 1: WEATHER & THERMAL FIT (0..25) ---
-      let weatherPts = 0;
       const bTemp = tempScore(bottom, temp);
-      const tTemp = layer ? Math.max(tempScore(top, temp), tempScore(layer, temp)) : tempScore(top, temp);
-      weatherPts = tTemp * 0.55 + bTemp * 0.45;
+      let upperThermal = tempScore(top, temp);
+      if (layer) {
+        const layerThermal = tempScore(layer, temp);
+        const baseUnderLayer = (temp >= top.tempMin - 24 && temp <= top.tempMax) ? 25 : tempScore(top, temp);
+        upperThermal = layerThermal * 0.72 + baseUnderLayer * 0.28;
+        if (temp > layer.tempMax + 6) {
+          clashes.push(`${layer.name} is too warm for ${temp}°F — toggle Layer Off or pick a lighter layer.`);
+        } else if (temp < layer.tempMin - 8) {
+          clashes.push(`${layer.name} is too light for ${temp}°F — swap to a heavier coat or parka.`);
+        }
+      }
+
+      let weatherPts = (upperThermal * 0.55 + bTemp * 0.45) * 0.80;
 
       if (temp <= 58 && isShortsOrTrunks(bottom)) {
         weatherPts -= 16;
@@ -447,51 +530,115 @@
       } else if (temp >= 80 && !isShortsOrTrunks(bottom)) {
         weatherPts -= 7;
       }
-      if (weather === "Light Rain" && layer && layer.weatherTags.toLowerCase().includes("rain")) {
-        weatherPts += 6;
-        highlights.push("weather-sealed for light rain");
-      } else if (weather === "Windy" && layer && layer.weatherTags.toLowerCase().includes("wind")) {
-        weatherPts += 4;
-        highlights.push("wind-blocking outer shell");
+
+      if (weather === "Light Rain") {
+        if (layer && layer.weatherTags.toLowerCase().includes("rain")) {
+          weatherPts += 5;
+          highlights.push("weather-sealed for light rain");
+        } else {
+          weatherPts -= 4;
+          clashes.push("For light rain, add a water-resistant shell (Black Softshell, Parka, or Hooded Jacket).");
+        }
+      } else if (weather === "Windy") {
+        if (layer && layer.weatherTags.toLowerCase().includes("wind")) {
+          weatherPts += 5;
+          highlights.push("wind-blocking outer shell");
+        } else {
+          weatherPts -= 2;
+        }
       } else if (weather === "Humid") {
         if (top.weatherTags.toLowerCase().includes("humid") || top.weight === "Lightweight") {
-          weatherPts += 3;
-          highlights.push("breathable fabric for humidity");
+          weatherPts += 4;
+          highlights.push("breathable for humidity");
         }
         if (layer && layer.weight === "Heavyweight") {
           weatherPts -= 6;
-          clashes.push("Heavyweight outerwear feels stifling in humid weather — toggle Layer Off or switch to a lighter piece.");
+          clashes.push("Heavyweight outerwear traps heat in humid weather — toggle Layer Off or go lightweight.");
         }
+      } else {
+        weatherPts += 4;
       }
       weatherPts = Math.max(0, Math.min(25, weatherPts));
 
-      // --- PILLAR 2: OCCASION & FORMALITY COHESION (0..25) ---
-      let occPts = 8;
-      if (matchesOccasion(top, occasion)) occPts += 7;
-      if (matchesOccasion(bottom, occasion)) occPts += 6;
-      if (layer && matchesOccasion(layer, occasion)) occPts += 4;
-
-      const fDelta = Math.abs(top.formality - bottom.formality);
-      if (fDelta === 0) {
-        occPts += 4;
-      } else if (fDelta === 1) {
-        occPts += 2;
+      // --- PILLAR 2: OCCASION & FULL 3-PIECE FORMALITY COHESION (0..25) ---
+      let occPts = 4;
+      if (matchesOccasion(top, occasion)) occPts += 5;
+      if (matchesOccasion(bottom, occasion)) occPts += 5;
+      if (layer) {
+        if (matchesOccasion(layer, occasion)) occPts += 5;
       } else {
-        occPts -= fDelta * 5;
-        clashes.push(`Formality gap: ${top.sub} (F${top.formality}) feels mismatched with ${bottom.sub} (F${bottom.formality}).`);
+        occPts += 4;
+      }
+
+      const activePieces = layer ? [top, bottom, layer] : [top, bottom];
+      const fLevels = activePieces.map(p => p.formality);
+      const maxF = Math.max(...fLevels);
+      const minF = Math.min(...fLevels);
+      const spread = maxF - minF;
+      if (spread === 0) {
+        occPts += 6;
+      } else if (spread === 1) {
+        occPts += 3;
+      } else if (spread === 2) {
+        occPts -= 6;
+        clashes.push(`Formality mismatch: mixing F${maxF} and F${minF} pieces feels disjointed.`);
+      } else {
+        occPts -= 13;
+        clashes.push(`Formality gap: F${maxF} piece clashes sharply with F${minF} casual item.`);
       }
 
       if (occasion === "Work/Business Casual") {
         if (top.formality <= 2) {
           occPts -= 12;
-          clashes.push("Graphic/casual tee is too informal for Work — try a Dress Shirt, Button-Down, or Polo.");
+          clashes.push("Casual tee is too informal for Work — switch to a Dress Shirt, Button-Down, or solid Polo.");
         } else {
           highlights.push("office-appropriate silhouette");
         }
-        if (isShortsOrTrunks(bottom)) {
-          occPts -= 14;
-          clashes.push("Shorts don't fit Formal/Work — switch to Dress Pants or Chinos.");
+        if (top.loudness === "Statement") {
+          occPts -= 6;
+          clashes.push("Loud statement print is too bold for Formal/Work — opt for solid or subtle micro-pattern.");
+        } else if (top.pattern === "Graphic/Logo") {
+          occPts -= 3;
         }
+        if (top.sub === "Dress Shirt") occPts += 2;
+        if (bottom.sub === "Dress Pants") occPts += 2;
+
+        if (isShortsOrTrunks(bottom) || bottom.formality <= 2) {
+          occPts -= 14;
+          clashes.push("Switch to Tailored Dress Pants or Chinos for Formal/Work.");
+        }
+        if (layer) {
+          if (!isFormalWorkLayer(layer)) {
+            occPts -= 13;
+            clashes.push(`${layer.sub} is too casual for Formal/Work — try Quarter-Zip (W059), Wool Peacoat (W063), Softshell (W065), Charcoal Crewneck (W056), or Quilted Overshirt (W085).`);
+          } else {
+            occPts += 2;
+            highlights.push("office-ready outer layer");
+          }
+        }
+      } else if (occasion === "Home Stay") {
+        if (layer && (layer.slot === "Outerwear" || isStructuredOuter(layer) || isOvershirtLayer(layer))) {
+          occPts -= 14;
+          clashes.push(`Skip outdoor jackets (${layer.sub}) for Home Stay — stick to a soft hoodie, sweatshirt, or no layer.`);
+        }
+        if (top.formality >= 4 || bottom.formality >= 4) {
+          occPts -= 10;
+          clashes.push("Tailored dress pieces are too stiff for Home Stay — swap to tees, sweats, joggers, or relaxed shorts.");
+        }
+      } else if (occasion === "Date Night") {
+        if (top.formality <= 1 || bottom.formality <= 1) {
+          occPts -= 10;
+          clashes.push("Gym/lounge basics feel underdressed for Date Night — elevate with a knit polo, henley, button-down, or dark chinos/jeans.");
+        }
+        if (bottom.sub.includes("Cargo")) occPts -= 5;
+        if (top.formality >= 3 && bottom.formality >= 3 && top.pattern !== "Graphic/Logo") occPts += 2;
+      } else if (occasion === "Vacation") {
+        if (top.sub === "Dress Shirt" || bottom.sub === "Dress Pants") {
+          occPts -= 7;
+          clashes.push("Formal office tailoring feels stiff for Vacation — try a camp shirt, polo, or linen/chino shorts.");
+        }
+        if (top.sub === "Camp Shirt" || bottom.sub === "Linen Shorts" || bottom.sub === "Chino Shorts") occPts += 2;
+        if (top.pattern === "Graphic/Logo" && top.primaryColor.toLowerCase().includes("black") && temp >= 76) occPts -= 3;
       }
 
       if (bottom.id === "W047" && occasion !== "Vacation" && occasion !== "Home Stay") {
@@ -500,37 +647,44 @@
       }
       occPts = Math.max(0, Math.min(25, occPts));
 
-      // --- PILLAR 3: COLOR THEORY & CONTRAST (0..25) ---
-      let colorPts = 14;
+      // --- PILLAR 3: MENSWEAR COLOR THEORY & 3-PIECE PATTERN MIXING (0..25) ---
+      let colorPts = 13;
+      const topC = top.primaryColor.toLowerCase();
+      const botC = bottom.primaryColor.toLowerCase();
       const tv = getValueBucket(top.primaryColor);
       const bv = getValueBucket(bottom.primaryColor);
-      const lv = layer ? getValueBucket(layer.primaryColor) : null;
       const th = getHueFamily(top.primaryColor);
       const bh = getHueFamily(bottom.primaryColor);
       const lh = layer ? getHueFamily(layer.primaryColor) : null;
 
-      // Value contrast rule (avoid flat same-shade tan-on-tan)
-      if ((th === "tan" || th === "olive") && bh === "tan" && (top.id === "W036" || top.id === "W026" || top.id === "W054")) {
-        colorPts -= 10;
-        clashes.push("Low-contrast tan/earth washout — swap to a dark or crisp white top for visual separation.");
+      // Black + Navy dark clash & generalized same-shade tan-on-tan washout
+      if ((topC.includes("black") && botC.includes("navy")) || (topC.includes("navy") && botC.includes("black"))) {
+        colorPts -= 6;
+        clashes.push("Black and dark navy can look like an accidental mismatch — separate with white, grey, or khaki.");
+      } else if (th === "tan" && bh === "tan" && tv === bv) {
+        colorPts -= 8;
+        clashes.push("Low-contrast tan-on-tan washout — swap one piece to light or dark for crisp separation.");
       } else if (tv !== bv) {
-        colorPts += 6;
+        colorPts += 5;
         highlights.push(`${tv}-on-${bv} value contrast`);
       } else if (th === "achromatic" || bh === "achromatic") {
-        colorPts += 4;
+        colorPts += 2;
       }
 
-      // Classic menswear color triads
-      if ((th === "achromatic" && bh === "tan") || (lh === "achromatic" && tv === "light" && bh === "tan")) {
+      // Expanded classic menswear palettes
+      if ((th === "achromatic" && bh === "blue") || (tv === "light" && bh === "blue") || (th === "red_warm" && tv === "light" && (bh === "blue" || bh === "achromatic"))) {
+        colorPts += 5;
+        paletteName = "Crisp Tailored Classic";
+      } else if ((th === "achromatic" && bh === "tan") || (lh === "achromatic" && tv === "light" && bh === "tan")) {
         colorPts += 5;
         paletteName = "Modern Neutral & Camel";
-      } else if (th === "olive" && bh === "tan") {
+      } else if ((th === "olive" && (bh === "tan" || bh === "blue" || bh === "achromatic")) || (bh === "olive" && (th === "achromatic" || th === "tan"))) {
         colorPts += 5;
         paletteName = "Refined Earth Utility";
-      } else if (th === "blue" && (bh === "tan" || bv === "light")) {
+      } else if (th === "blue" && (bh === "tan" || bv === "light" || bh === "achromatic")) {
         colorPts += 5;
         paletteName = "Crisp Coastal / Smart";
-      } else if (th === "red_warm" && (bh === "achromatic" || bh === "tan")) {
+      } else if (th === "red_warm" && (bh === "achromatic" || bh === "tan" || bh === "blue")) {
         colorPts += 4;
         paletteName = "Rich Autumn Accent";
       } else if (th === "achromatic" && bh === "achromatic") {
@@ -538,23 +692,29 @@
         paletteName = "Clean Monochrome";
       }
 
-      // Red + Green clash guardrail
+      // Red + Green clash & 3-hue overload guardrails
       const allHues = [th, bh, lh].filter(Boolean);
       if (allHues.includes("red_warm") && allHues.includes("green")) {
         colorPts -= 12;
         clashes.push("Color clash: red and bright green fight each other — ground one piece with black, grey, or white.");
+      }
+      const distinctNonNeutralHues = new Set(allHues.filter(h => h !== "achromatic"));
+      if (distinctNonNeutralHues.size >= 3) {
+        colorPts -= 8;
+        clashes.push("Three competing color families — ground at least one piece in white, grey, black, or navy.");
       }
       if (top.tone === "Bright" && bottom.tone === "Bright") {
         colorPts -= 10;
         clashes.push("Two bright statement colors compete — anchor with neutral bottoms or a solid white/black tee.");
       }
 
-      // Pattern & visual loudness balance (Max 1 Hero Piece)
-      if (isBusyPattern(top.pattern) && isBusyPattern(bottom.pattern)) {
-        colorPts -= 12;
-        clashes.push(`Pattern clash: ${top.pattern} top competes with ${bottom.pattern} bottom.`);
+      // 3-piece Pattern & Statement Hero Balance
+      const activePatternItems = activePieces.filter(isActivePattern);
+      if (activePatternItems.length >= 2) {
+        colorPts -= 11;
+        clashes.push(`Pattern clash: ${activePatternItems[0].pattern} ${activePatternItems[0].sub.toLowerCase()} competes with ${activePatternItems[1].pattern} ${activePatternItems[1].sub.toLowerCase()}.`);
       }
-      const statementCount = [top, bottom, layer].filter(x => x && x.loudness === "Statement").length;
+      const statementCount = activePieces.filter(x => x.loudness === "Statement").length;
       if (statementCount > 1) {
         colorPts -= 10;
         clashes.push("Too many focal/statement pieces — keep at most 1 bold item and let the rest stay minimal.");
@@ -565,52 +725,81 @@
       }
       colorPts = Math.max(0, Math.min(25, colorPts));
 
-      // --- PILLAR 4: LAYERING ARCHITECTURE & PROPORTION (0..25) ---
-      let layerPts = 21;
+      // --- PILLAR 4: LAYERING ARCHITECTURE, COLLAR & SLEEVE PROPORTION (0..25) ---
+      let layerPts = 20;
 
       if (layer) {
-        // NEVER put a pullover hoodie or crewneck sweatshirt over a collared shirt/polo!
-        if (isPulloverMidlayer(layer) && isCollaredTop(top)) {
+        if (isHoodieLayer(layer) && isCollaredTop(top)) {
           layerPts -= 15;
-          clashes.push(`Layering clash: avoid a ${layer.sub.toLowerCase()} over a ${top.sub.toLowerCase()} — pair it with a solid crewneck tee (W017 or W029) instead.`);
+          clashes.push(`Layering clash: avoid a ${layer.sub.toLowerCase()} over a ${top.sub.toLowerCase()} — pair hoodies with a solid crewneck tee or henley.`);
+        } else if (isPulloverMidlayer(layer) && isCollaredTop(top)) {
+          if (isCleanSolidCrewneck(layer) && isLongSleeveCollared(top)) {
+            layerPts += 4;
+            highlights.push("classic sweater-over-collar stack");
+          } else if (isCleanSolidCrewneck(layer)) {
+            layerPts -= 8;
+            clashes.push("Pair a crewneck sweater over a long-sleeve dress shirt or tee rather than a short-sleeve shirt.");
+          } else {
+            layerPts -= 14;
+            clashes.push(`Layering clash: avoid a graphic/ombre ${layer.sub.toLowerCase()} over a ${top.sub.toLowerCase()} — pair with a clean solid tee.`);
+          }
         }
-        // NEVER put heavy winter outerwear over shorts!
+
         if (isHeavyWinterOuter(layer) && isShortsOrTrunks(bottom)) {
           layerPts -= 16;
           clashes.push(`Proportion clash: heavy ${layer.sub.toLowerCase()} over shorts breaks silhouette balance — switch to Chinos, Dress Pants, or Jeans.`);
         }
-        // NEVER layer formal/midlayer over a sleeveless tank!
         if (top.sub.includes("Tank")) {
           layerPts -= 14;
           clashes.push("Avoid layering outerwear over a sleeveless tank — swap to a crewneck tee base.");
         }
-        // Structured wool peacoat shouldn't go over loud graphic/horror/tie-dye tees
-        if (layer.id === "W063" && (top.loudness === "Statement" || top.formality === 1)) {
-          layerPts -= 12;
-          clashes.push("Tailored wool peacoat clashes with casual graphic tees — layer over W001 Button-Down, W017 Off-White Tee, or W059 Quarter-Zip.");
+        if (isShortSleeveTop(top) && isHeavyWinterOuter(layer) && temp <= 58) {
+          layerPts -= 5;
         }
-        // Streetwear Moto / Varsity shines over clean solid crewneck tees, not collared shirts
+
+        if (layer.sub === "Wool Peacoat") {
+          if (top.loudness === "Statement" || top.formality === 1 || top.pattern === "Graphic/Logo") {
+            layerPts -= 12;
+            clashes.push("Tailored wool peacoat clashes with casual graphic tees — layer over a Dress Shirt, Button-Down, or solid tee.");
+          } else {
+            layerPts += 4;
+            highlights.push("tailored coat silhouette");
+          }
+        }
+
         if (isStreetwearOuter(layer)) {
           if (isCollaredTop(top)) {
             layerPts -= 10;
-            clashes.push(`${layer.sub} looks sharper over a clean crewneck tee (W017 or W029) than a collared shirt.`);
+            clashes.push(`${layer.sub} looks sharper over a clean crewneck tee or henley than a collared shirt.`);
           } else if (top.pattern === "Solid" && top.loudness === "Minimal") {
             layerPts += 4;
             highlights.push("sharp tee-under-jacket layering");
           }
         }
-        // Quarter-zip over minimal base or button-down = chef's kiss
-        if (layer.id === "W059" && (top.id === "W001" || top.id === "W017" || top.id === "W029")) {
-          layerPts += 4;
-          highlights.push("classic collared/tee quarter-zip stack");
+
+        if (layer.sub === "Quarter-Zip Sweater") {
+          if (isLongSleeveCollared(top) || (top.pattern === "Solid" && top.loudness === "Minimal")) {
+            layerPts += 4;
+            highlights.push("classic quarter-zip layering");
+          } else if (isShortSleeveTop(top) && temp <= 58) {
+            layerPts -= 6;
+          }
         }
-        // Fabric cohesion: avoid mixing technical windbreaker with dressier button-down
-        if (layer.id === "W052" && (top.formality >= 3 || bottom.formality >= 3)) {
+
+        if (isOvershirtLayer(layer)) {
+          if (top.pattern === "Solid" && top.loudness === "Minimal" && (top.formality >= 2 || isLongSleeveCollared(top))) {
+            layerPts += 4;
+            highlights.push("structured overshirt layering");
+          } else if (top.loudness === "Statement") {
+            layerPts -= 6;
+          }
+        }
+
+        if (layer.sub === "Windbreaker" && (top.formality >= 3 || bottom.formality >= 3)) {
           layerPts -= 10;
-          clashes.push("Athletic Adidas windbreaker clashes with smart-casual pieces — switch to Black Softshell (W065).");
+          clashes.push("Athletic windbreaker clashes with smart-casual pieces — switch to Black Softshell (W065).");
         }
       } else {
-        // Standalone checks
         if (bottom.id === "W047" && (isCollaredTop(top) || top.loudness === "Statement")) {
           layerPts -= 12;
           clashes.push("Pair printed swim trunks with a solid tank or white tee (W022, W011, or W017).");
@@ -623,16 +812,25 @@
       }
       layerPts = Math.max(0, Math.min(25, layerPts));
 
-      const totalPct = Math.max(38, Math.min(98, Math.round(weatherPts + occPts + colorPts + layerPts)));
+      const rawSum = weatherPts + occPts + colorPts + layerPts;
+      const totalPct = Math.max(35, Math.min(99, Math.round(rawSum)));
+      const sortScore = rawSum
+        - clashes.length * 6
+        + (occasion === "Work/Business Casual" && top.formality >= 3 ? 0.5 : 0)
+        + (occasion === "Work/Business Casual" && layer && isFormalWorkLayer(layer) ? 0.4 : 0);
 
       // Generate natural stylist advice + footwear recommendation
       let stylingTip = "";
       if (layer && isStreetwearOuter(layer)) {
-        stylingTip = `Wear the ${layer.name} unzipped so the ${top.primaryColor.toLowerCase()} base tee creates clean vertical contrast.`;
-      } else if (layer && layer.id === "W063") {
+        stylingTip = `Wear the ${layer.name} unzipped so the ${top.primaryColor.toLowerCase()} base creates clean vertical contrast.`;
+      } else if (layer && layer.sub === "Wool Peacoat") {
         stylingTip = `Structured wool peacoat elevates the whole look—keep the collar crisp and avoid bulky pockets.`;
-      } else if (top.id === "W001") {
-        stylingTip = `Roll the cuffs to mid-forearm for relaxed smart-casual polish, or tuck with a leather belt for work.`;
+      } else if (layer && isOvershirtLayer(layer)) {
+        stylingTip = `Wear the ${layer.name} unbuttoned over a clean base for structured smart-casual depth.`;
+      } else if (top.sub === "Dress Shirt" || top.sub === "Button-Down") {
+        stylingTip = isLongSleeveCollared(top)
+          ? `Tuck with a matching leather belt for formal polish, or roll the cuffs mid-forearm for smart-casual ease.`
+          : `Keep the collar crisp and pair with clean tapered trousers or chinos.`;
       } else if (top.sub === "Henley") {
         stylingTip = `Leave the top 1–2 henley buttons open to frame the neckline effortlessly.`;
       } else if (bottom.id === "W047") {
@@ -642,9 +840,9 @@
       }
 
       let footwear = "Clean white low-top leather sneakers";
-      if (occasion === "Work/Business Casual" || (layer && layer.id === "W063")) {
-        footwear = "Brown leather loafers, derbies, or suede Chelsea boots + matching brown belt";
-      } else if (occasion === "Date Night" || (layer && layer.id === "W062")) {
+      if (occasion === "Work/Business Casual" || (layer && layer.sub === "Wool Peacoat")) {
+        footwear = "Brown or black leather loafers, derbies, or suede Chelsea boots + matching belt";
+      } else if (occasion === "Date Night" || (layer && layer.sub === "Leather Moto Jacket")) {
         footwear = "Black Chelsea boots or minimalist white leather sneakers + matte watch";
       } else if (bottom.id === "W047" || (occasion === "Vacation" && temp >= 78)) {
         footwear = "Leather sandals, canvas slip-ons, or lightweight white trainers + sunglasses";
@@ -654,6 +852,7 @@
 
       return {
         pct: totalPct,
+        sortScore,
         pillars: {
           color: Math.round((colorPts / 25) * 100),
           layering: Math.round((layerPts / 25) * 100),
@@ -667,15 +866,17 @@
       };
     }
 
-    function pickBestLayer(top, bottom, temp, weather, occasion) {
+    function pickBestLayer(top, bottom, temp, weather, occasion, layerUsageCounts = null) {
       if (!state.showLayer) return { layer: null, ev: null };
-      const candidates = WARDROBE.filter(i => i.slot === "Midlayer" || i.slot === "Outerwear");
+      const candidates = getLayerCandidates(top);
       let best = null;
       let bestEv = null;
-      let bestScore = -999;
+      let bestAdj = -999;
       for (const c of candidates) {
         const ev = evaluateOutfitStyle(top, bottom, c, temp, weather, occasion);
-        if (ev.pct > bestScore) { bestScore = ev.pct; best = c; bestEv = ev; }
+        const diversityPenalty = layerUsageCounts ? (layerUsageCounts[c.id] || 0) * 0.35 : 0;
+        const adj = ev.sortScore - diversityPenalty;
+        if (adj > bestAdj) { bestAdj = adj; best = c; bestEv = ev; }
       }
       return { layer: best, ev: bestEv };
     }
@@ -693,14 +894,18 @@
       const poolBottoms = state.lockedSlot === "Bottom" && state.lockedItemId ? [byId[state.lockedItemId]] : bottoms;
 
       const results = [];
+      const layerUsageCounts = {};
       for (const t of poolTops) {
         for (const b of poolBottoms) {
           let layer = null;
           let ev = null;
           if (state.showLayer) {
-            const picked = pickBestLayer(t, b, state.temp, state.weather, state.occasion);
+            const picked = pickBestLayer(t, b, state.temp, state.weather, state.occasion, layerUsageCounts);
             layer = picked.layer;
             ev = picked.ev || evaluateOutfitStyle(t, b, null, state.temp, state.weather, state.occasion);
+            if (layer && ev.clashes.length === 0) {
+              layerUsageCounts[layer.id] = (layerUsageCounts[layer.id] || 0) + 1;
+            }
           } else {
             ev = evaluateOutfitStyle(t, b, null, state.temp, state.weather, state.occasion);
           }
@@ -708,8 +913,38 @@
         }
       }
 
-      results.sort((a, b) => b.pct - a.pct);
-      state.rankedOutfits = results.slice(0, 24);
+      results.sort((a, b) => b.sortScore - a.sortScore);
+
+      if (state.lockedSlot) {
+        state.rankedOutfits = results.slice(0, 24);
+      } else {
+        const curated = [];
+        const usedKeys = new Set();
+        const topCnt = {}, botCnt = {}, lyrCnt = {};
+        for (const o of results) {
+          if (curated.length >= 24) break;
+          const lid = o.layer ? o.layer.id : "__NONE__";
+          if ((topCnt[o.top.id] || 0) >= 2) continue;
+          if ((botCnt[o.bottom.id] || 0) >= 4) continue;
+          if ((lyrCnt[lid] || 0) >= 6) continue;
+          const key = `${o.top.id}|${o.bottom.id}`;
+          usedKeys.add(key);
+          topCnt[o.top.id] = (topCnt[o.top.id] || 0) + 1;
+          botCnt[o.bottom.id] = (botCnt[o.bottom.id] || 0) + 1;
+          lyrCnt[lid] = (lyrCnt[lid] || 0) + 1;
+          curated.push(o);
+        }
+        if (curated.length < 24) {
+          for (const o of results) {
+            if (curated.length >= 24) break;
+            const key = `${o.top.id}|${o.bottom.id}`;
+            if (usedKeys.has(key)) continue;
+            usedKeys.add(key);
+            curated.push(o);
+          }
+        }
+        state.rankedOutfits = curated;
+      }
 
       if (preserveCurrent && state.currentOutfit) {
         const matchIdx = state.rankedOutfits.findIndex(o =>
@@ -759,7 +994,7 @@
 
     function swapSlotByStep(slot, delta) {
       const pool = slot === "Layer"
-        ? WARDROBE.filter(i => i.slot === "Midlayer" || i.slot === "Outerwear")
+        ? getLayerCandidates(state.currentOutfit?.top)
         : WARDROBE.filter(i => i.slot === slot);
       if (!pool.length) return;
 
@@ -769,6 +1004,129 @@
       const curIdx = cur ? pool.findIndex(x => x.id === cur.id) : -1;
       const nextItem = pool[(curIdx + delta + pool.length) % pool.length];
       applyGarmentToStage(slot, nextItem);
+    }
+
+    let modalState = { itemId: null, slotHint: null, darkBg: false };
+
+    function renderModalBackdrop() {
+      const stage = document.getElementById("modalPhotoStage");
+      const lbl = document.getElementById("modalBgLabel");
+      if (!stage || !lbl) return;
+      if (modalState.darkBg) {
+        stage.className = "h-72 sm:h-80 bg-slate-900 flex items-center justify-center p-5 transition-colors";
+        lbl.textContent = "Light Studio";
+      } else {
+        stage.className = "h-72 sm:h-80 bg-slate-100 flex items-center justify-center p-5 transition-colors";
+        lbl.textContent = "Dark Studio";
+      }
+    }
+
+    function openGarmentModal(item, slotHint = null) {
+      if (!item) return;
+      modalState.itemId = item.id;
+      modalState.slotHint = slotHint;
+
+      const modal = document.getElementById("garmentModal");
+      document.getElementById("modalItemId").textContent = item.id;
+      document.getElementById("modalItemName").textContent = item.name;
+      const imgEl = document.getElementById("modalItemImg");
+      imgEl.src = item.img;
+      imgEl.alt = item.name;
+
+      renderModalBackdrop();
+
+      const chips = [
+        { label: item.slot, cls: "bg-slate-900 text-white" },
+        { label: item.sub, cls: "bg-slate-100 text-slate-700" },
+        { label: `${item.primaryColor} (${item.tone})`, cls: "bg-blue-50 text-blue-700" },
+        { label: `${item.pattern} · ${item.loudness}`, cls: "bg-indigo-50 text-indigo-700" },
+        { label: `${item.weight} · ${item.tempMin}–${item.tempMax}°F`, cls: "bg-emerald-50 text-emerald-700" },
+        { label: `Formality F${item.formality}`, cls: "bg-amber-50 text-amber-800" }
+      ];
+      document.getElementById("modalMeta").innerHTML = chips.map(c =>
+        `<span class="px-2.5 py-1 rounded-full font-semibold ${c.cls}">${escapeHtml(c.label)}</span>`
+      ).join("");
+
+      document.getElementById("modalDetails").innerHTML = `
+        <div><strong class="text-slate-800">Weather:</strong> ${escapeHtml(item.weatherTags)}</div>
+        <div><strong class="text-slate-800">Occasions:</strong> ${escapeHtml(item.occasions)}</div>
+      `;
+
+      const canBeLayer = item.slot === "Midlayer" || item.slot === "Outerwear" || item.layerRole === "Mid" || item.layerRole === "Outer";
+      const canBeBaseSlot = item.slot === "Top" || item.slot === "Bottom";
+      const primarySlot = slotHint || (canBeBaseSlot ? item.slot : "Layer");
+      const isLocked = state.lockedSlot === item.slot && state.lockedItemId === item.id;
+
+      let actionsHtml = "";
+      if (canBeBaseSlot && canBeLayer) {
+        actionsHtml += `
+          <button type="button" data-modal-action="wear" data-modal-slot="Top" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Wear as Top</button>
+          <button type="button" data-modal-action="wear" data-modal-slot="Layer" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Wear as Layer</button>
+        `;
+      } else {
+        actionsHtml += `
+          <button type="button" data-modal-action="wear" data-modal-slot="${escapeHtml(primarySlot)}" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Wear on Stage</button>
+        `;
+      }
+      if (canBeBaseSlot) {
+        actionsHtml += `
+          <button type="button" data-modal-action="lock" class="px-3.5 py-2 rounded-xl border ${isLocked ? 'border-blue-600 bg-blue-50 text-blue-700' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'} text-xs font-semibold transition">${isLocked ? 'Unlock ' + item.slot : 'Lock ' + item.slot}</button>
+        `;
+      }
+      actionsHtml += `
+        <button type="button" data-modal-action="browse" data-modal-slot="${escapeHtml(primarySlot)}" class="ml-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Browse Alternatives</button>
+      `;
+
+      const actionsEl = document.getElementById("modalActions");
+      actionsEl.innerHTML = actionsHtml;
+      actionsEl.querySelectorAll("[data-modal-action]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const action = btn.dataset.modalAction;
+          const targetSlot = btn.dataset.modalSlot || primarySlot;
+          if (action === "wear") {
+            applyGarmentToStage(targetSlot, item);
+            closeGarmentModal();
+            showToast(`Applied ${item.name} as ${targetSlot}`);
+          } else if (action === "lock") {
+            if (state.lockedSlot === item.slot && state.lockedItemId === item.id) {
+              state.lockedSlot = null;
+              state.lockedItemId = null;
+              computeRankedOutfits(true);
+              renderAll();
+              closeGarmentModal();
+              showToast(`Unlocked ${item.slot}`);
+            } else {
+              state.lockedSlot = item.slot;
+              state.lockedItemId = item.id;
+              state.pickerSlot = item.slot === "Top" ? "Bottom" : "Top";
+              state.activePanel = "matcher";
+              state.lookIndex = 0;
+              computeRankedOutfits(false);
+              renderAll();
+              closeGarmentModal();
+              showToast(`Locked ${item.name} — pick a matching ${state.pickerSlot}`);
+            }
+          } else if (action === "browse") {
+            state.pickerSlot = targetSlot;
+            state.activePanel = "matcher";
+            closeGarmentModal();
+            renderStage();
+            renderPanel();
+          }
+        });
+      });
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      refreshIcons();
+    }
+
+    function closeGarmentModal() {
+      const modal = document.getElementById("garmentModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      modalState.itemId = null;
     }
 
     function applyGarmentToStage(slot, item) {
@@ -936,7 +1294,7 @@
       grid.innerHTML = cards.map(c => c.item ? `
         <div class="bg-white rounded-xl border ${c.locked ? 'border-blue-500 ring-1 ring-blue-200' : (state.activePanel === 'matcher' && state.pickerSlot === c.slotKey ? 'border-slate-400' : 'border-slate-200')} p-2 flex items-center gap-2">
           <button type="button" data-focus-slot="${c.slotKey}" class="focus-slot-btn flex items-center gap-2 min-w-0 flex-1 text-left">
-            <img src="${escapeHtml(c.item.img)}" alt="${escapeHtml(c.item.name)}" class="w-9 h-9 object-contain bg-slate-50 rounded-lg p-0.5 shrink-0" />
+            <img src="${escapeHtml(c.item.img)}" alt="${escapeHtml(c.item.name)}" data-preview-id="${escapeHtml(c.item.id)}" data-preview-slot="${c.slotKey}" title="Click to view full photo" class="w-9 h-9 object-contain bg-slate-50 rounded-lg p-0.5 shrink-0 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />
             <div class="min-w-0">
               <div class="text-[10px] font-bold uppercase tracking-wider ${c.locked ? 'text-blue-600' : 'text-slate-400'}">${escapeHtml(c.role)} · ${escapeHtml(c.item.id)}${c.locked ? ' 🔒' : ''}</div>
               <div class="font-semibold text-slate-800 truncate">${escapeHtml(c.item.name)}</div>
@@ -988,8 +1346,8 @@
         ? `<div class="text-center py-10 text-xs text-slate-400">No items match "${escapeHtml(state.closetSearch)}"</div>`
         : `<div class="grid grid-cols-2 gap-2.5">` + items.map(item => `
           <button type="button" data-closet-id="${escapeHtml(item.id)}" class="closet-card text-left p-2 rounded-2xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col gap-1.5">
-            <div class="h-24 w-full bg-slate-50 rounded-xl flex items-center justify-center p-1.5">
-              <img loading="lazy" decoding="async" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain" />
+            <div data-preview-id="${escapeHtml(item.id)}" title="Click to view full photo" class="h-24 w-full bg-slate-50 rounded-xl flex items-center justify-center p-1.5 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition">
+              <img loading="lazy" decoding="async" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full object-contain pointer-events-none" />
             </div>
             <div class="text-[11px] font-bold text-slate-800 leading-tight line-clamp-2">${escapeHtml(item.name)}</div>
             <div class="text-[10px] text-slate-500">${escapeHtml(item.id)} · ${escapeHtml(item.slot)} · ${item.tempMin}–${item.tempMax}°F</div>
@@ -1061,18 +1419,18 @@
 
         let candidates = [];
         if (slot === "Layer") {
-          candidates = WARDROBE.filter(i => i.slot === "Midlayer" || i.slot === "Outerwear").map(cand => {
+          candidates = getLayerCandidates(state.currentOutfit.top).map(cand => {
             const ev = evaluateOutfitStyle(state.currentOutfit.top, state.currentOutfit.bottom, cand, state.temp, state.weather, state.occasion);
-            return { item: cand, pct: ev.pct, hasClash: ev.clashes.length > 0 };
-          }).sort((a, b) => b.pct - a.pct);
+            return { item: cand, pct: ev.pct, sortScore: ev.sortScore, hasClash: ev.clashes.length > 0 };
+          }).sort((a, b) => b.sortScore - a.sortScore);
         } else {
           candidates = WARDROBE.filter(i => i.slot === slot).map(cand => {
             const t = slot === "Top" ? cand : state.currentOutfit.top;
             const b = slot === "Bottom" ? cand : state.currentOutfit.bottom;
             const lyr = state.showLayer ? state.currentOutfit.layer : null;
             const ev = evaluateOutfitStyle(t, b, lyr, state.temp, state.weather, state.occasion);
-            return { item: cand, pct: ev.pct, hasClash: ev.clashes.length > 0 };
-          }).sort((a, b) => b.pct - a.pct);
+            return { item: cand, pct: ev.pct, sortScore: ev.sortScore, hasClash: ev.clashes.length > 0 };
+          }).sort((a, b) => b.sortScore - a.sortScore);
         }
 
         const noneLayerCard = slot === "Layer" ? `
@@ -1090,7 +1448,7 @@
           return `
             <button type="button" data-pick-id="${escapeHtml(item.id)}" data-pick-slot="${slot}"
               class="pick-option w-full text-left p-2.5 rounded-2xl border ${isSelected ? 'border-blue-500 bg-blue-50/70 ring-1 ring-blue-200' : 'border-slate-200 hover:border-slate-300 bg-white'} transition flex items-center gap-3">
-              <img loading="lazy" decoding="async" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" class="w-12 h-12 object-contain bg-slate-50 rounded-xl p-1 shrink-0" />
+              <img loading="lazy" decoding="async" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}" data-preview-id="${escapeHtml(item.id)}" data-preview-slot="${slot}" title="Click to view full photo" class="w-12 h-12 object-contain bg-slate-50 rounded-xl p-1 shrink-0 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.name)}</span>
@@ -1131,9 +1489,9 @@
           <button type="button" data-combo-idx="${idx}"
             class="combo-row w-full text-left p-2.5 rounded-2xl border ${idx === state.lookIndex ? 'border-slate-900 bg-slate-50' : 'border-slate-200 hover:border-slate-300 bg-white'} transition flex items-center gap-3">
             <div class="flex -space-x-2 shrink-0">
-              <img src="${escapeHtml(o.top.img)}" alt="${escapeHtml(o.top.name)}" class="w-10 h-10 object-contain bg-white rounded-lg border border-slate-200 p-0.5" />
-              ${o.layer ? `<img src="${escapeHtml(o.layer.img)}" alt="${escapeHtml(o.layer.name)}" class="w-10 h-10 object-contain bg-white rounded-lg border border-slate-200 p-0.5" />` : ""}
-              <img src="${escapeHtml(o.bottom.img)}" alt="${escapeHtml(o.bottom.name)}" class="w-10 h-10 object-contain bg-white rounded-lg border border-slate-200 p-0.5" />
+              <img src="${escapeHtml(o.top.img)}" alt="${escapeHtml(o.top.name)}" data-preview-id="${escapeHtml(o.top.id)}" data-preview-slot="Top" title="Click to view full photo" class="w-10 h-10 object-contain bg-white rounded-lg border border-slate-200 p-0.5 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />
+              ${o.layer ? `<img src="${escapeHtml(o.layer.img)}" alt="${escapeHtml(o.layer.name)}" data-preview-id="${escapeHtml(o.layer.id)}" data-preview-slot="Layer" title="Click to view full photo" class="w-10 h-10 object-contain bg-white rounded-lg border border-slate-200 p-0.5 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />` : ""}
+              <img src="${escapeHtml(o.bottom.img)}" alt="${escapeHtml(o.bottom.name)}" data-preview-id="${escapeHtml(o.bottom.id)}" data-preview-slot="Bottom" title="Click to view full photo" class="w-10 h-10 object-contain bg-white rounded-lg border border-slate-200 p-0.5 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
@@ -1166,9 +1524,9 @@
             return `
               <div class="p-2.5 rounded-2xl border border-slate-200 bg-white flex items-center gap-3">
                 <div class="flex -space-x-2 shrink-0">
-                  <img src="${escapeHtml(t.img)}" alt="${escapeHtml(t.name)}" class="w-10 h-10 object-contain bg-slate-50 rounded-lg border border-slate-200 p-0.5" />
-                  ${l ? `<img src="${escapeHtml(l.img)}" alt="${escapeHtml(l.name)}" class="w-10 h-10 object-contain bg-slate-50 rounded-lg border border-slate-200 p-0.5" />` : ""}
-                  <img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.name)}" class="w-10 h-10 object-contain bg-slate-50 rounded-lg border border-slate-200 p-0.5" />
+                  <img src="${escapeHtml(t.img)}" alt="${escapeHtml(t.name)}" data-preview-id="${escapeHtml(t.id)}" data-preview-slot="Top" title="Click to view full photo" class="w-10 h-10 object-contain bg-slate-50 rounded-lg border border-slate-200 p-0.5 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />
+                  ${l ? `<img src="${escapeHtml(l.img)}" alt="${escapeHtml(l.name)}" data-preview-id="${escapeHtml(l.id)}" data-preview-slot="Layer" title="Click to view full photo" class="w-10 h-10 object-contain bg-slate-50 rounded-lg border border-slate-200 p-0.5 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />` : ""}
+                  <img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.name)}" data-preview-id="${escapeHtml(b.id)}" data-preview-slot="Bottom" title="Click to view full photo" class="w-10 h-10 object-contain bg-slate-50 rounded-lg border border-slate-200 p-0.5 cursor-zoom-in hover:ring-2 hover:ring-blue-400 transition" />
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(t.name)} + ${escapeHtml(b.name)}</div>
@@ -1299,10 +1657,32 @@
       document.getElementById("nextLookBtn").addEventListener("click", () => stepLook(1));
 
       window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalState.itemId) {
+          closeGarmentModal();
+          return;
+        }
+        if (modalState.itemId) return;
         if (document.activeElement && document.activeElement.tagName === "INPUT") return;
         if (e.key === "ArrowLeft") stepLook(-1);
         if (e.key === "ArrowRight") stepLook(1);
       });
+
+      document.getElementById("modalCloseBtn")?.addEventListener("click", closeGarmentModal);
+      document.getElementById("garmentModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "garmentModal") closeGarmentModal();
+      });
+      document.getElementById("modalBgToggle")?.addEventListener("click", () => {
+        modalState.darkBg = !modalState.darkBg;
+        renderModalBackdrop();
+      });
+      document.addEventListener("click", (e) => {
+        const previewEl = e.target.closest("[data-preview-id]");
+        if (!previewEl) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const item = byId[previewEl.dataset.previewId];
+        if (item) openGarmentModal(item, previewEl.dataset.previewSlot || null);
+      }, true);
 
       const toggleLockSlot = (slot) => {
         if (state.lockedSlot === slot) {
@@ -1327,25 +1707,13 @@
       document.getElementById("lockBottomBtn").addEventListener("click", () => toggleLockSlot("Bottom"));
 
       document.getElementById("stageTopBtn").addEventListener("click", () => {
-        state.pickerSlot = "Top";
-        state.activePanel = "matcher";
-        renderStage();
-        renderPanel();
-        showToast("Showing Tops — click any to swap");
+        if (state.currentOutfit?.top) openGarmentModal(state.currentOutfit.top, "Top");
       });
       document.getElementById("stageBottomBtn").addEventListener("click", () => {
-        state.pickerSlot = "Bottom";
-        state.activePanel = "matcher";
-        renderStage();
-        renderPanel();
-        showToast("Showing Bottoms — click any to swap");
+        if (state.currentOutfit?.bottom) openGarmentModal(state.currentOutfit.bottom, "Bottom");
       });
       document.getElementById("stageLayerBtn").addEventListener("click", () => {
-        state.pickerSlot = "Layer";
-        state.activePanel = "matcher";
-        renderStage();
-        renderPanel();
-        showToast("Showing Layers — click any to swap");
+        if (state.currentOutfit?.layer) openGarmentModal(state.currentOutfit.layer, "Layer");
       });
 
       document.getElementById("clearLockBtn").addEventListener("click", () => {
