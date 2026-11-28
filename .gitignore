@@ -1,0 +1,71 @@
+# ============================================================
+# AI Wardrobe Studio (Closet GitHub Pages Repo) - .gitignore
+# ============================================================
+# Keep high-res raw camera originals in Google Drive ONLY.
+# Git tracks ONLY lightweight color-corrected WebP cutouts
+# in assets/cutouts/ (~13 KB each -> ~1.6 MB for 119 items!).
+# ============================================================
+
+# --- Raw High-Res Drive Photo Folders (600MB+ - NEVER commit) ---
+01_Tops_TShirts_and_Tanks/
+02_Tops_Collared_and_Shirts/
+03_Midlayers_Hoodies_and_Sweaters/
+04_Outerwear_Jackets_and_Coats/
+05_Bottoms_Pants_and_Shorts/
+06_Inbox_Unsorted/
+07_Reuploaded_Duplicates_KeepSafe/
+
+# --- Raw Camera Files & Unoptimized Media ---
+PXL_*.jpg
+PXL_*.JPG
+IMG_*.jpg
+IMG_*.JPG
+*.heic
+*.HEIC
+*.raw
+*.dng
+*.mov
+*.mp4
+
+# --- Archives & Google Workspace Shortcut Files ---
+*.zip
+*.tar.gz
+*.xlsx
+*.xls
+*.gsheet
+*.gdoc
+*.gslides
+*.gdraw
+
+# --- Python / Local Processing Artifacts ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+tmp/
+intermediate/
+_site/
+
+# --- OS & Editor Junk ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+
+# --- Explicitly Tracked Web Assets (DO NOT IGNORE) ---
+!index.html
+!.nojekyll
+!README.md
+!data/
+!data/wardrobe.json
+!assets/
+!assets/cutouts/
+!assets/cutouts/*.webp
+!scripts/
+!.github/
